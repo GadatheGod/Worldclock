@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg-deep:#0a0e1a;
+  --bg-mid:#111827;
+  --card-bg:rgba(255,255,255,.04);
+  --card-border:rgba(255,255,255,.08);
+  --card-hover:rgba(255,255,255,.08);
+  --text-primary:#f1f5f9;
+  --text-secondary:#94a3b8;
+  --text-muted:#64748b;
+  --accent-blue:#3b82f6;
+  --accent-cyan:#06b6d4;
+  --accent-purple:#8b5cf6;
+  --glow-blue:rgba(59,130,246,.25);
+  --day-icon:#fbbf24;
+  --night-icon:#818cf8;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg-deep);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Animated gradient background */
+.bg-gradient{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(59,130,246,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(139,92,246,.10) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(6,182,212,.06) 0%, transparent 70%);
+}
+
+/* Floating particles */
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.particle{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,.15);
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(-10vh) scale(1);opacity:0}
+}
+
+/* Header */
+header{
+  position:relative;z-index:1;
+  padding:28px 32px 20px;
+  text-align:center;
+  border-bottom:1px solid var(--card-border);
+  background:rgba(10,14,26,.7);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+
+header h1{
+  font-size:2.2rem;font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(135deg,#60a5fa,#a78bfa,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+header .subtitle{
+  font-size:.85rem;color:var(--text-muted);margin-top:4px;font-weight:400;letter-spacing:.5px;
+}
+
+#utcLine{
+  margin-top:10px;font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;color:var(--accent-cyan);
+  background:rgba(6,182,212,.08);
+  display:inline-block;padding:5px 16px;border-radius:20px;
+  border:1px solid rgba(6,182,212,.15);
+}
+
+/* Search bar */
+.search-wrap{
+  position:relative;z-index:1;max-width:480px;margin:20px auto 0;
+}
+.search-wrap input{
+  width:100%;padding:10px 16px 10px 42px;border-radius:12px;
+  border:1px solid var(--card-border);
+  background:rgba(255,255,255,.05);color:var(--text-primary);
+  font-size:.9rem;font-family:inherit;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-wrap input::placeholder{color:var(--text-muted)}
+.search-wrap input:focus{
+  border-color:var(--accent-blue);
+  box-shadow:0 0 0 3px var(--glow-blue);
+}
+.search-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--text-muted);font-size:1rem;pointer-events:none;
+}
+
+/* Continent section */
+.continent-section{
+  position:relative;z-index:1;
+  max-width:1400px;margin:0 auto;
+  padding:24px 24px 0;
+}
+.continent-label{
+  font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;
+  color:var(--text-muted);padding:16px 0 8px;
+  border-bottom:1px solid var(--card-border);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.continent-label .dot{
+  width:8px;height:8px;border-radius:50%;display:inline-block;
+}
+
+/* Grid */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:14px;
+}
+
+/* Card */
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:16px;
+  padding:18px;
+  display:flex;align-items:center;gap:16px;
+  transition:all .25s ease;
+  cursor:default;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:16px;
+  background:linear-gradient(135deg,rgba(59,130,246,.06),transparent 60%);
+  opacity:0;transition:opacity .25s;
+}
+.card:hover{
+  background:var(--card-hover);
+  border-color:rgba(255,255,255,.12);
+  transform:translateY(-2px);
+  box-shadow:0 8px 32px rgba(0,0,0,.3),0 0 0 1px rgba(59,130,246,.15);
+}
+.card:hover::before{opacity:1}
+
+/* Flag */
+.flag{
+  font-size:2rem;line-height:1;flex-shrink:0;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));
+}
+
+/* Clock face (analog) */
+.analog-clock{
+  width:64px;height:64px;flex-shrink:0;position:relative;
+  border-radius:50%;
+  background:rgba(255,255,255,.03);
+  border:1.5px solid rgba(255,255,255,.1);
+}
+.analog-clock .marker{
+  position:absolute;width:1px;height:6px;
+  background:rgba(255,255,255,.2);
+  top:4px;left:50%;transform-origin:50% 28px;
+}
+.analog-clock .marker.major{height:9px;background:rgba(255,255,255,.35);width:1.5px;transform-origin:50% 27.5px;top:4px}
+.analog-clock .hand{
+  position:absolute;bottom:50%;left:50%;
+  transform-origin:50% 100%;
+  border-radius:2px;
+}
+.hand-hour{
+  width:2.5px;height:16px;background:var(--text-primary);
+  margin-left:-1.25px;
+}
+.hand-minute{
+  width:1.5px;height:22px;background:var(--accent-blue);
+  margin-left:-.75px;
+}
+.hand-second{
+  width:1px;height:26px;background:var(--accent-cyan);
+  margin-left:-.5px;
+}
+.clock-center{
+  position:absolute;top:50%;left:50%;width:4px;height:4px;
+  background:var(--accent-blue);border-radius:50%;
+  transform:translate(-50%,-50%);z-index:2;
+}
+
+/* Info */
+.info{flex:1;min-width:0}
+.city-row{display:flex;align-items:center;gap:8px}
+.city{font-weight:600;font-size:.95rem;color:var(--text-primary)}
+.period-icon{font-size:.75rem;line-height:1}
+.country{font-size:.78rem;color:var(--text-muted);margin-top:2px}
+
+/* Digital time */
+.digital{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.15rem;font-weight:500;
+  color:var(--accent-cyan);
+  flex-shrink:0;text-align:right;
+}
+.day-label{
+  font-size:.68rem;color:var(--text-muted);text-transform:uppercase;
+  letter-spacing:.5px;font-weight:600;text-align:right;flex-shrink:0;
+}
+
+/* Footer */
+footer{
+  position:relative;z-index:1;
+  text-align:center;padding:32px 24px;
+  color:var(--text-muted);font-size:.78rem;
+  border-top:1px solid var(--card-border);margin-top:32px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2)}
+
+/* Responsive */
+@media(max-width:768px){
+  header h1{font-size:1.6rem}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .card{padding:14px;gap:12px}
+  .analog-clock{width:52px;height:52px}
+  .hand-hour{height:13px}
+  .hand-minute{height:18px}
+  .hand-second{height:21px}
+  .digital{font-size:1rem}
+}
+@media(max-width:480px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+<div class="particles" id="particles"></div>
+
+<header>
+  <h1>&#9201; World Clock</h1>
+  <div class="subtitle">Real-time clocks across the globe</div>
+  <div id="utcLine"></div>
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search cities or countries...">
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <span id="count"></span> cities &middot; updates every second &middot; DST-aware via Intl API
+</footer>
+
+<script src="cities.js"></script>
+<script>
+// Assign continents to cities
+const continentMap = {
+  'Africa/Accra':'Africa','Africa/Addis_Ababa':'Africa','Africa/Algiers':'Africa',
+  'Africa/Casablanca':'Africa','Africa/Dar_es_Salaam':'Africa','Africa/Dakar':'Africa',
+  'Africa/Harare':'Africa','Africa/Johannesburg':'Africa','Africa/Kinshasa':'Africa',
+  'Africa/Lagos':'Africa','Africa/Nairobi':'Africa','Africa/Cairo':'Africa',
+  'America/Anchorage':'North America','America/New_York':'North America',
+  'America/Chicago':'North America','America/Edmonton':'North America',
+  'America/Halifax':'North America','America/Denver':'North America',
+  'America/Los_Angeles':'North America','America/Toronto':'North America',
+  'America/Vancouver':'North America','America/Phoenix':'North America',
+  'America/Winnipeg':'North America','America/Mexico_City':'Central America',
+  'America/Guatemala':'Central America','America/Jamaica':'Central America',
+  'America/Managua':'Central America','America/El_Salvador':'Central America',
+  'America/Tegucigalpa':'Central America','Pacific/Honolulu':'Pacific',
+  'America/Bogota':'South America','America/Sao_Paulo':'South America',
+  'America/Argentina/Buenos_Aires':'South America','America/Caracas':'South America',
+  'America/Lima':'South America','America/Montevideo':'South America',
+  'America/Santiago':'South America',
+  'Asia/Baghdad':'Asia','Asia/Bangkok':'Asia','Asia/Shanghai':'Asia',
+  'Asia/Beirut':'Asia','Asia/Kolkata':'Asia','Asia/Colombo':'Asia',
+  'Asia/Dhaka':'Asia','Asia/Ho_Chi_Minh':'Asia','Asia/Hong_Kong':'Asia',
+  'Asia/Karachi':'Asia','Asia/Jakarta':'Asia','Asia/Kathmandu':'Asia',
+  'Asia/Kuwait':'Asia','Asia/Kuala_Lumpur':'Asia','Asia/Manila':'Asia',
+  'Asia/Riyadh':'Asia','Asia/Seoul':'Asia','Asia/Singapore':'Asia',
+  'Asia/Taipei':'Asia','Asia/Tashkent':'Asia','Asia/Tehran':'Asia',
+  'Asia/Tokyo':'Asia',
+  'Europe/Amsterdam':'Europe','Europe/Athens':'Europe','Europe/Belgrade':'Europe',
+  'Europe/Berlin':'Europe','Europe/Brussels':'Europe','Europe/Bucharest':'Europe',
+  'Europe/Budapest':'Europe','Europe/Copenhagen':'Europe','Europe/Dublin':'Europe',
+  'Europe/Helsinki':'Europe','Europe/Istanbul':'Europe','Europe/Kyiv':'Europe',
+  'Europe/Lisbon':'Europe','Europe/London':'Europe','Europe/Madrid':'Europe',
+  'Europe/Minsk':'Europe','Europe/Moscow':'Europe','Europe/Oslo':'Europe',
+  'Europe/Paris':'Europe','Europe/Prague':'Europe','Europe/Rome':'Europe',
+  'Europe/Sofia':'Europe','Europe/Stockholm':'Europe','Europe/Vienna':'Europe',
+  'Europe/Warsaw':'Europe','Europe/Zurich':'Europe',
+  'Australia/Adelaide':'Oceania','Pacific/Auckland':'Oceania',
+  'Australia/Brisbane':'Oceania','Australia/Sydney':'Oceania',
+  'Australia/Darwin':'Oceania','Australia/Melbourne':'Oceania',
+  'Australia/Perth':'Oceania','Pacific/Fiji':'Oceania'
+};
+
+const continentColors = {
+  'Africa':'#fbbf24','North America':'#3b82f6','Central America':'#10b981',
+  'South America':'#f97316','Asia':'#ef4444','Europe':'#a78bfa',
+  'Oceania':'#06b6d4','Pacific':'#ec4899'
+};
+
+// Sort cities alphabetically
+cities.sort((a, b) => a.name.localeCompare(b.name));
+document.getElementById('count').textContent = cities.length;
+
+// Build clock markers
+function buildMarkers() {
+  let m = '';
+  for (let i = 0; i < 12; i++) {
+    const cls = i % 3 === 0 ? 'marker major' : 'marker';
+    m += `<div class="${cls}" style="transform:rotate(${i*30}deg)"></div>`;
+  }
+  return m;
+}
+
+// Build cards grouped by continent
+const main = document.getElementById('main');
+const grouped = {};
+cities.forEach(c => {
+  const cont = continentMap[c.tz] || 'Other';
+  if (!grouped[cont]) grouped[cont] = [];
+  grouped[cont].push(c);
+});
+
+const continentOrder = ['North America','Central America','South America','Europe','Africa','Asia','Oceania','Pacific'];
+const ordered = [...continentOrder.filter(k => grouped[k]), ...Object.keys(grouped).filter(k => !continentOrder.includes(k))];
+
+ordered.forEach(cont => {
+  const sec = document.createElement('div');
+  sec.className = 'continent-section';
+  sec.dataset.continent = cont;
+  const color = continentColors[cont] || '#94a3b8';
+  sec.innerHTML = `<div class="continent-label"><span class="dot" style="background:${color}"></span>${cont}</div>`;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+
+  grouped[cont].forEach(c => {
+    const cid = c.name.replace(/[^a-zA-Z0-9]/g, '_');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.search = (c.name + ' ' + c.country).toLowerCase();
+    card.dataset.tz = c.tz;
+    card.innerHTML = `
+      <span class="flag">${c.flag}</span>
+      <div class="analog-clock" id="ac-${cid}">
+        ${buildMarkers()}
+        <div class="hand hand-hour" id="h-${cid}"></div>
+        <div class="hand hand-minute" id="m-${cid}"></div>
+        <div class="hand hand-second" id="s-${cid}"></div>
+        <div class="clock-center"></div>
+      </div>
+      <div class="info">
+        <div class="city-row">
+          <span class="city">${c.name}</span>
+          <span class="period-icon" id="p-${cid}"></span>
+        </div>
+        <div class="country">${c.country}</div>
+      </div>
+      <div>
+        <div class="day-label" id="d-${cid}"></div>
+        <div class="digital" id="t-${cid}"></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  sec.appendChild(grid);
+  main.appendChild(sec);
+});
+
+// Particles
+(function spawnParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 2 + 1;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*15}s;`;
+    container.appendChild(p);
+  }
+})();
+
+// Update clocks
+const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function update() {
+  const now = new Date();
+  document.getElementById('utcLine').textContent =
+    'UTC &middot; ' + now.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'}) +
+    ' &middot; ' + pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds());
+
+  cities.forEach(c => {
+    const cid = c.name.replace(/[^a-zA-Z0-9]/g, '_');
+    try {
+      const str = now.toLocaleString('en-US', { timeZone: c.tz });
+      const local = new Date(str);
+      const h = local.getHours(), m = local.getMinutes(), s = local.getSeconds();
+
+      document.getElementById('t-' + cid).textContent = pad(h) + ':' + pad(m);
+      document.getElementById('d-' + cid).textContent = dayNames[local.getDay()];
+
+      const periodEl = document.getElementById('p-' + cid);
+      if (h >= 6 && h < 18) {
+        periodEl.textContent = '\u{1F31E}';
+      } else {
+        periodEl.textContent = '\u{1F319}';
+      }
+
+      const secDeg = s * 6;
+      const minDeg = m * 6 + s * 0.1;
+      const hrDeg = (h % 12) * 30 + m * 0.5;
+
+      const sHand = document.getElementById('s-' + cid);
+      const mHand = document.getElementById('m-' + cid);
+      const hHand = document.getElementById('h-' + cid);
+      if (sHand) sHand.style.transform = `rotate(${secDeg}deg)`;
+      if (mHand) mHand.style.transform = `rotate(${minDeg}deg)`;
+      if (hHand) hHand.style.transform = `rotate(${hrDeg}deg)`;
+
+    } catch(e) {}
+  });
+}
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+update();
+setInterval(update, 1000);
+
+// Search filter
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  document.querySelectorAll('.card').forEach(card => {
+    card.style.display = (!q || card.dataset.search.includes(q)) ? '' : 'none';
+  });
+  // Hide empty continent sections
+  document.querySelectorAll('.continent-section').forEach(sec => {
+    const visible = sec.querySelectorAll('.card[style=""], .card:not([style])');
+    let hasVisible = false;
+    sec.querySelectorAll('.card').forEach(c => { if (c.style.display !== 'none') hasVisible = true; });
+    sec.style.display = hasVisible ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>
