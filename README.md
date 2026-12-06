@@ -1,3 +1,7 @@
+<div align="center">
+<img src="assets/banner.svg" alt="World Clock — three timezone clocks with ticking second hands" width="100%"/>
+</div>
+
 # 🕐 World Clock
 
 A beautiful, real-time world clock web application displaying live analog and digital clocks for cities across the globe.

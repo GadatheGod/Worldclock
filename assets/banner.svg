@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" width="1000" height="260">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0d1f"/><stop offset="100%" stop-color="#060814"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="260" rx="16" fill="url(#bg)" stroke="#1c2247"/>
+
+  <text x="60" y="60" font-family="'Segoe UI',sans-serif" font-size="34" font-weight="800" fill="#5ad0ff">World Clock</text>
+  <text x="62" y="88" font-family="'Segoe UI',sans-serif" font-size="15" fill="#9aa3c7">Clean, minimalist time across timezones</text>
+
+  <!-- clock template repeated: face + static hour/minute hands + rotating second hand -->
+  <g font-family="'Segoe UI',sans-serif">
+    <!-- Delhi -->
+    <g transform="translate(220,170)">
+      <circle r="58" fill="#0d1230" stroke="#5ad0ff" stroke-width="3"/>
+      <line x1="0" y1="0" x2="18" y2="-28" stroke="#e8eaf6" stroke-width="4" stroke-linecap="round" transform="rotate(150)"/>
+      <line x1="0" y1="0" x2="0" y2="-40" stroke="#e8eaf6" stroke-width="3" stroke-linecap="round" transform="rotate(30)"/>
+      <g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
+        <line x1="0" y1="8" x2="0" y2="-48" stroke="#ffb347" stroke-width="1.5"/></g>
+      <circle r="3.5" fill="#ffb347"/>
+      <text y="88" text-anchor="middle" font-size="15" fill="#5ad0ff">New Delhi</text>
+    </g>
+    <!-- New York -->
+    <g transform="translate(500,170)">
+      <circle r="58" fill="#0d1230" stroke="#8b7bff" stroke-width="3"/>
+      <line x1="0" y1="0" x2="18" y2="-28" stroke="#e8eaf6" stroke-width="4" stroke-linecap="round" transform="rotate(255)"/>
+      <line x1="0" y1="0" x2="0" y2="-40" stroke="#e8eaf6" stroke-width="3" stroke-linecap="round" transform="rotate(180)"/>
+      <g><animateTransform attributeName="transform" type="rotate" from="120" to="480" dur="6s" repeatCount="indefinite"/>
+        <line x1="0" y1="8" x2="0" y2="-48" stroke="#ffb347" stroke-width="1.5"/></g>
+      <circle r="3.5" fill="#ffb347"/>
+      <text y="88" text-anchor="middle" font-size="15" fill="#8b7bff">New York</text>
+    </g>
+    <!-- Tokyo -->
+    <g transform="translate(780,170)">
+      <circle r="58" fill="#0d1230" stroke="#ff8c66" stroke-width="3"/>
+      <line x1="0" y1="0" x2="18" y2="-28" stroke="#e8eaf6" stroke-width="4" stroke-linecap="round" transform="rotate(315)"/>
+      <line x1="0" y1="0" x2="0" y2="-40" stroke="#e8eaf6" stroke-width="3" stroke-linecap="round" transform="rotate(90)"/>
+      <g><animateTransform attributeName="transform" type="rotate" from="240" to="600" dur="6s" repeatCount="indefinite"/>
+        <line x1="0" y1="8" x2="0" y2="-48" stroke="#ffb347" stroke-width="1.5"/></g>
+      <circle r="3.5" fill="#ffb347"/>
+      <text y="88" text-anchor="middle" font-size="15" fill="#ff8c66">Tokyo</text>
+    </g>
+  </g>
+</svg>
